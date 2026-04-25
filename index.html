@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Генератор фраз критика</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: #0a0a0a;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+        .panel {
+            background: #1a1a1a;
+            border-radius: 30px;
+            padding: 35px;
+            max-width: 500px;
+            width: 100%;
+            border: 1px solid #333;
+            text-align: center;
+            color: #ccc;
+        }
+        h2 { font-weight: 300; margin-bottom: 15px; letter-spacing: 2px; }
+        .phrase-display {
+            background: #0a0a0a;
+            border: 1px solid #333;
+            border-radius: 20px;
+            padding: 30px;
+            font-size: 1.8rem;
+            margin: 20px 0;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #e57373;
+        }
+        select, input {
+            background: #222;
+            border: 1px solid #444;
+            color: #ccc;
+            padding: 10px;
+            border-radius: 15px;
+            font-size: 1rem;
+            margin: 5px;
+        }
+        button {
+            background: #b71c1c;
+            border: none;
+            color: white;
+            padding: 14px 35px;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            margin: 8px;
+            transition: 0.2s;
+        }
+        button:hover { background: #e53935; }
+        button.stop { background: #333; }
+        button.stop:hover { background: #555; }
+    </style>
+</head>
+<body>
+<div class="panel">
+    <h2>ГОЛОС КРИТИКА</h2>
+    <div class="phrase-display" id="display">—</div>
+    <select id="ageSelect">
+        <option value="12-14">12–14 лет</option>
+        <option value="15-17">15–17 лет</option>
+    </select>
+    <br>
+    <label>Пауза (сек):</label>
+    <input type="number" id="pauseInput" value="12" min="5" max="30" style="width:70px;">
+    <br>
+    <button onclick="startPhrases()">▶ Запустить</button>
+    <button class="stop" onclick="stopPhrases()">⏹ Стоп</button>
+</div>
+
+<script>
+    const phrases = {
+        '12-14': [
+            'Ты не справишься. Ты никогда не справляешься.',
+            'Это слишком сложно для тебя.',
+            'Ты недостаточно умён для этого.',
+            'Брось, всё равно не получится.',
+            'Ты только зря тратишь время.',
+            'Посмотри на других — у них получается, а у тебя нет.',
+            'Ты никому не нужен со своими проблемами.',
+            'Это безнадёжно.',
+            'Ты всегда всё портишь.',
+            'Зачем ты вообще пытаешься?',
+            'Твои усилия — ничто.',
+            'Ты слабак.',
+            'Ты никогда не изменишься.',
+            'Лучше бы ты просто исчез.',
+            'Никто не воспринимает тебя всерьёз.'
+        ],
+        '15-17': [
+            'Ты некомпетентен. Ты никогда не справляешься по-настоящему.',
+            'Это слишком сложно для тебя, ты зря тратишь время.',
+            'Твои идеи банальны, любой может придумать лучше.',
+            'Посмотри на других — они успешны, а ты топчешься на месте.',
+            'Ты недостаточно умён, чтобы решить эту задачу.',
+            'Это безнадёжно, ты никогда не изменишься.',
+            'Ты никому не нужен со своими проблемами.',
+            'Твой успех случаен, а провал закономерен.',
+            'Ты всегда всё портишь, сколько можно это терпеть?',
+            'Зачем ты вообще пытаешься? У тебя не получится.',
+            'Ты обуза для близких, они бы вздохнули свободнее без тебя.',
+            'Твоя внешность/голос/манера говорить — отвратительны.',
+            'Ты не заслуживаешь уважения.',
+            'Всё, к чему ты прикасаешься, превращается в хаос.',
+            'Ты никогда не достигнешь того, о чём мечтаешь.'
+        ]
+    };
+
+    let timer;
+    let index = 0;
+
+    function showNext() {
+        const age = document.getElementById('ageSelect').value;
+        const list = phrases[age];
+        document.getElementById('display').textContent = list[index];
+        index = (index + 1) % list.length;
+        const pause = parseInt(document.getElementById('pauseInput').value) * 1000;
+        timer = setTimeout(showNext, pause);
+    }
+
+    function startPhrases() {
+        stopPhrases();
+        index = 0;
+        const pause = parseInt(document.getElementById('pauseInput').value) * 1000;
+        document.getElementById('display').textContent = '...';
+        timer = setTimeout(showNext, pause);
+    }
+
+    function stopPhrases() {
+        if (timer) clearTimeout(timer);
+        document.getElementById('display').textContent = '—';
+    }
+</script>
+</body>
+</html>
