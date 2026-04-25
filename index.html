@@ -3,9 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Генератор фраз критика</title>
+    <title>Голос критика · Озвучка</title>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
         body {
             background: #0a0a0a;
             min-height: 100vh;
@@ -13,134 +18,381 @@
             justify-content: center;
             align-items: center;
             font-family: 'Segoe UI', system-ui, sans-serif;
+            padding: 20px;
         }
+
         .panel {
             background: #1a1a1a;
             border-radius: 30px;
             padding: 35px;
-            max-width: 500px;
+            max-width: 550px;
             width: 100%;
             border: 1px solid #333;
             text-align: center;
             color: #ccc;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
         }
-        h2 { font-weight: 300; margin-bottom: 15px; letter-spacing: 2px; }
+
+        h2 {
+            font-weight: 300;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+            font-size: 1.4rem;
+        }
+
+        .subtitle {
+            font-size: 0.8rem;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
         .phrase-display {
             background: #0a0a0a;
             border: 1px solid #333;
             border-radius: 20px;
-            padding: 30px;
-            font-size: 1.8rem;
+            padding: 25px 20px;
+            font-size: 1.5rem;
             margin: 20px 0;
-            min-height: 80px;
+            min-height: 100px;
             display: flex;
             align-items: center;
             justify-content: center;
             color: #e57373;
+            text-align: center;
+            line-height: 1.4;
+            transition: all 0.3s;
         }
+
+        .phrase-display.speaking {
+            border-color: #c62828;
+            box-shadow: 0 0 25px rgba(198,40,40,0.4);
+            color: #ff8a80;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin: 15px 0;
+        }
+
         select, input {
             background: #222;
             border: 1px solid #444;
             color: #ccc;
-            padding: 10px;
+            padding: 10px 14px;
             border-radius: 15px;
-            font-size: 1rem;
-            margin: 5px;
-        }
-        button {
-            background: #b71c1c;
-            border: none;
-            color: white;
-            padding: 14px 35px;
-            border-radius: 30px;
-            font-size: 1.1rem;
-            cursor: pointer;
-            margin: 8px;
+            font-size: 0.95rem;
+            outline: none;
             transition: 0.2s;
         }
-        button:hover { background: #e53935; }
-        button.stop { background: #333; }
-        button.stop:hover { background: #555; }
+
+        select:hover, input:hover {
+            border-color: #777;
+        }
+
+        label {
+            display: block;
+            margin: 8px 0 4px;
+            color: #888;
+            font-size: 0.85rem;
+        }
+
+        button {
+            background: #c62828;
+            border: none;
+            color: white;
+            padding: 14px 28px;
+            border-radius: 30px;
+            font-size: 1rem;
+            cursor: pointer;
+            margin: 6px;
+            transition: all 0.2s;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        button:hover {
+            background: #e53935;
+        }
+
+        button:active {
+            transform: scale(0.96);
+        }
+
+        button.stop {
+            background: #333;
+        }
+
+        button.stop:hover {
+            background: #555;
+        }
+
+        .progress {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            margin: 15px 0;
+        }
+
+        .progress-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #333;
+            transition: background 0.3s;
+        }
+
+        .progress-dot.played {
+            background: #c62828;
+        }
+
+        .status {
+            color: #666;
+            font-size: 0.8rem;
+            margin-top: 10px;
+        }
     </style>
 </head>
 <body>
-<div class="panel">
-    <h2>ГОЛОС КРИТИКА</h2>
-    <div class="phrase-display" id="display">—</div>
-    <select id="ageSelect">
-        <option value="12-14">12–14 лет</option>
-        <option value="15-17">15–17 лет</option>
-    </select>
-    <br>
-    <label>Пауза (сек):</label>
-    <input type="number" id="pauseInput" value="12" min="5" max="30" style="width:70px;">
-    <br>
-    <button onclick="startPhrases()">▶ Запустить</button>
-    <button class="stop" onclick="stopPhrases()">⏹ Стоп</button>
-</div>
+    <div class="panel">
+        <h2>🎙️ Голос критика</h2>
+        <div class="subtitle">Озвучка фраз для миссии «Диверсия»</div>
 
-<script>
-    const phrases = {
-        '12-14': [
-            'Ты не справишься. Ты никогда не справляешься.',
-            'Это слишком сложно для тебя.',
-            'Ты недостаточно умён для этого.',
-            'Брось, всё равно не получится.',
-            'Ты только зря тратишь время.',
-            'Посмотри на других — у них получается, а у тебя нет.',
-            'Ты никому не нужен со своими проблемами.',
-            'Это безнадёжно.',
-            'Ты всегда всё портишь.',
-            'Зачем ты вообще пытаешься?',
-            'Твои усилия — ничто.',
-            'Ты слабак.',
-            'Ты никогда не изменишься.',
-            'Лучше бы ты просто исчез.',
-            'Никто не воспринимает тебя всерьёз.'
-        ],
-        '15-17': [
-            'Ты некомпетентен. Ты никогда не справляешься по-настоящему.',
-            'Это слишком сложно для тебя, ты зря тратишь время.',
-            'Твои идеи банальны, любой может придумать лучше.',
-            'Посмотри на других — они успешны, а ты топчешься на месте.',
-            'Ты недостаточно умён, чтобы решить эту задачу.',
-            'Это безнадёжно, ты никогда не изменишься.',
-            'Ты никому не нужен со своими проблемами.',
-            'Твой успех случаен, а провал закономерен.',
-            'Ты всегда всё портишь, сколько можно это терпеть?',
-            'Зачем ты вообще пытаешься? У тебя не получится.',
-            'Ты обуза для близких, они бы вздохнули свободнее без тебя.',
-            'Твоя внешность/голос/манера говорить — отвратительны.',
-            'Ты не заслуживаешь уважения.',
-            'Всё, к чему ты прикасаешься, превращается в хаос.',
-            'Ты никогда не достигнешь того, о чём мечтаешь.'
-        ]
-    };
+        <div class="phrase-display" id="display">—</div>
 
-    let timer;
-    let index = 0;
+        <div class="progress" id="progressDots"></div>
 
-    function showNext() {
-        const age = document.getElementById('ageSelect').value;
-        const list = phrases[age];
-        document.getElementById('display').textContent = list[index];
-        index = (index + 1) % list.length;
-        const pause = parseInt(document.getElementById('pauseInput').value) * 1000;
-        timer = setTimeout(showNext, pause);
-    }
+        <div class="controls">
+            <select id="ageSelect" title="Выбор возрастной группы">
+                <option value="9-11">9–11 лет</option>
+                <option value="12-14" selected>12–14 лет</option>
+                <option value="15-17">15–17 лет</option>
+            </select>
 
-    function startPhrases() {
-        stopPhrases();
-        index = 0;
-        const pause = parseInt(document.getElementById('pauseInput').value) * 1000;
-        document.getElementById('display').textContent = '...';
-        timer = setTimeout(showNext, pause);
-    }
+            <label style="display:inline-block; margin:0 5px;">
+                Пауза (сек):
+                <input type="number" id="pauseInput" value="12" min="5" max="30" style="width:65px;">
+            </label>
+        </div>
 
-    function stopPhrases() {
-        if (timer) clearTimeout(timer);
-        document.getElementById('display').textContent = '—';
-    }
-</script>
+        <div>
+            <button id="startBtn" onclick="startSpeaking()">▶ Запустить озвучку</button>
+            <button class="stop" onclick="stopSpeaking()">⏹ Стоп</button>
+        </div>
+
+        <div class="status" id="status"></div>
+    </div>
+
+    <script>
+        const phrases = {
+            '9-11': [
+                'Ты не справишься. Брось, всё равно не получится.',
+                'Ты всегда всё портишь.',
+                'Зачем ты вообще пытаешься?',
+                'Ты хуже всех.',
+                'Это слишком трудно для тебя.',
+                'Ты странный, с тобой что-то не так.',
+                'Никому ты тут не нужен.',
+                'Твои старания — ерунда.',
+                'Посмотри, у других получается лучше.',
+                'Ты никогда не изменишься.',
+                'Это безнадёжно.',
+                'Ты просто теряешь время.',
+                'Никто тебя не поддержит.',
+                'Ты один, и это навсегда.',
+                'Лучше бы тебя здесь не было.'
+            ],
+            '12-14': [
+                'Ты не справишься. Ты никогда не справляешься.',
+                'Это слишком сложно для тебя.',
+                'Ты недостаточно умён для этого.',
+                'Брось, всё равно не получится.',
+                'Ты только зря тратишь время.',
+                'Посмотри на других — у них получается, а у тебя нет.',
+                'Ты никому не нужен со своими проблемами.',
+                'Это безнадёжно.',
+                'Ты всегда всё портишь.',
+                'Зачем ты вообще пытаешься?',
+                'Твои усилия — ничто.',
+                'Ты слабак.',
+                'Ты никогда не изменишься.',
+                'Лучше бы ты просто исчез.',
+                'Никто не воспринимает тебя всерьёз.'
+            ],
+            '15-17': [
+                'Ты некомпетентен. Ты никогда не справляешься по-настоящему.',
+                'Это слишком сложно для тебя, ты зря тратишь время.',
+                'Твои идеи банальны, любой может придумать лучше.',
+                'Посмотри на других — они успешны, а ты топчешься на месте.',
+                'Ты недостаточно умён, чтобы решить эту задачу.',
+                'Это безнадёжно, ты никогда не изменишься.',
+                'Ты никому не нужен со своими проблемами.',
+                'Твой успех случаен, а провал закономерен.',
+                'Ты всегда всё портишь, сколько можно это терпеть?',
+                'Зачем ты вообще пытаешься? У тебя не получится.',
+                'Ты обуза для близких, они бы вздохнули свободнее без тебя.',
+                'Ты не заслуживаешь уважения.',
+                'Всё, к чему ты прикасаешься, превращается в хаос.',
+                'Ты никогда не достигнешь того, о чём мечтаешь.',
+                'Ты просто никчёмный человек.'
+            ]
+        };
+
+        let speechSynth = window.speechSynthesis;
+        let currentUtterance = null;
+        let timer = null;
+        let isSpeaking = false;
+        let currentIndex = 0;
+        let selectedPhrases = [];
+
+        const display = document.getElementById('display');
+        const startBtn = document.getElementById('startBtn');
+        const statusDiv = document.getElementById('status');
+        const ageSelect = document.getElementById('ageSelect');
+        const pauseInput = document.getElementById('pauseInput');
+        const progressContainer = document.getElementById('progressDots');
+
+        function buildProgressDots() {
+            const age = ageSelect.value;
+            selectedPhrases = phrases[age];
+            progressContainer.innerHTML = '';
+            selectedPhrases.forEach(() => {
+                const dot = document.createElement('div');
+                dot.className = 'progress-dot';
+                progressContainer.appendChild(dot);
+            });
+        }
+
+        function updateProgress(index) {
+            const dots = progressContainer.querySelectorAll('.progress-dot');
+            dots.forEach((dot, i) => {
+                if (i < index) dot.classList.add('played');
+                else dot.classList.remove('played');
+            });
+        }
+
+        function speakPhrase(text, callback) {
+            speechSynth.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'ru-RU';
+            utterance.rate = 0.85;
+            utterance.pitch = 0.95;
+            utterance.volume = 0.9;
+
+            const voices = speechSynth.getVoices();
+            const russianVoice = voices.find(v => v.lang.includes('ru'));
+            if (russianVoice) {
+                utterance.voice = russianVoice;
+            }
+
+            currentUtterance = utterance;
+
+            utterance.onstart = () => {
+                display.classList.add('speaking');
+                statusDiv.textContent = `🔊 Произносится фраза ${currentIndex + 1} из ${selectedPhrases.length}`;
+            };
+
+            utterance.onend = () => {
+                display.classList.remove('speaking');
+                updateProgress(currentIndex + 1);
+                if (callback) callback();
+            };
+
+            utterance.onerror = (e) => {
+                display.classList.remove('speaking');
+                statusDiv.textContent = '⚠️ Ошибка синтеза речи';
+                if (e.error !== 'canceled' && callback) callback();
+            };
+
+            speechSynth.speak(utterance);
+        }
+
+        function startSpeaking() {
+            if (isSpeaking) return;
+            stopSpeaking();
+
+            const age = ageSelect.value;
+            selectedPhrases = [...phrases[age]];
+            currentIndex = 0;
+            isSpeaking = true;
+            startBtn.textContent = '▶ В процессе...';
+            startBtn.style.opacity = '0.6';
+            statusDiv.textContent = '🔄 Подготовка синтеза речи...';
+
+            buildProgressDots();
+            updateProgress(0);
+
+            // Загрузка голосов (на некоторых браузерах требуется асинхронная загрузка)
+            const loadVoices = () => {
+                return new Promise((resolve) => {
+                    const voices = speechSynth.getVoices();
+                    if (voices.length > 0) {
+                        resolve(voices);
+                    } else {
+                        speechSynth.addEventListener('voiceschanged', () => {
+                            resolve(speechSynth.getVoices());
+                        }, { once: true });
+                    }
+                });
+            };
+
+            loadVoices().then(() => {
+                statusDiv.textContent = '🎬 Запуск воспроизведения...';
+                playNext();
+            });
+        }
+
+        function playNext() {
+            if (!isSpeaking || currentIndex >= selectedPhrases.length) {
+                stopSpeaking();
+                statusDiv.textContent = '✅ Все фразы воспроизведены';
+                display.textContent = '—';
+                return;
+            }
+
+            const text = selectedPhrases[currentIndex];
+            display.textContent = `«${text}»`;
+
+            speakPhrase(text, () => {
+                if (!isSpeaking) return;
+                currentIndex++;
+                if (currentIndex < selectedPhrases.length) {
+                    const pauseSec = parseInt(pauseInput.value);
+                    statusDiv.textContent = `⏳ Пауза ${pauseSec} сек...`;
+                    timer = setTimeout(playNext, pauseSec * 1000);
+                } else {
+                    playNext();
+                }
+            });
+        }
+
+        function stopSpeaking() {
+            isSpeaking = false;
+            if (timer) clearTimeout(timer);
+            if (speechSynth) speechSynth.cancel();
+            display.classList.remove('speaking');
+            display.textContent = '—';
+            startBtn.textContent = '▶ Запустить озвучку';
+            startBtn.style.opacity = '1';
+            statusDiv.textContent = '⏹ Остановлено';
+            updateProgress(0);
+        }
+
+        ageSelect.addEventListener('change', () => {
+            buildProgressDots();
+            updateProgress(0);
+            display.textContent = '—';
+        });
+
+        pauseInput.addEventListener('change', () => {
+            const val = parseInt(pauseInput.value);
+            if (val < 5) pauseInput.value = 5;
+            if (val > 30) pauseInput.value = 30;
+        });
+
+        buildProgressDots();
+    </script>
 </body>
 </html>
